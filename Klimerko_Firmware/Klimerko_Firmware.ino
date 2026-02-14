@@ -203,8 +203,9 @@ void publishSensorData() {
   if (bmeSensorOnline) {
     JsonObject temperatureJson = doc.createNestedObject(TEMPERATURE_ASSET);
     temperatureJson["value"] = avgTemperature;
-    JsonObject humidityJson = doc.createNestedObject(HUMIDITY_ASSET);
-    humidityJson["value"] = avgHumidity;
+    // COMMENTED OUT: No humidity sensor on this BME chip
+    // JsonObject humidityJson = doc.createNestedObject(HUMIDITY_ASSET);
+    // humidityJson["value"] = avgHumidity;
     JsonObject pressureJson = doc.createNestedObject(PRESSURE_ASSET);
     pressureJson["value"] = avgPressure;
   } else {
@@ -313,15 +314,17 @@ void readPMS() { // Function that reads data from the PMS7003
 void readBME() { // Function for reading data from the BME280 Sensor
   float temperatureRaw = bme.readTemperature();
   float temperature    = temperatureRaw + bmeTemperatureOffset;
-  float humidityRaw    = bme.readHumidity();
-  float humidity       = humidityRaw * exp(243.12 * 17.62 * (temperatureRaw - temperature) / (243.12 + temperatureRaw) / (243.12 + temperature)); // Compensates the RH in accordance to temperature offset so the RH isn't wrong when the temp is offset
+  // COMMENTED OUT: Humidity reading causes crash on BME chips without humidity sensor
+  // float humidityRaw    = bme.readHumidity();
+  // float humidity       = humidityRaw * exp(243.12 * 17.62 * (temperatureRaw - temperature) / (243.12 + temperatureRaw) / (243.12 + temperature)); // Compensates the RH in accordance to temperature offset so the RH isn't wrong when the temp is offset
   float pressure       = bme.readPressure() / 100.0F;
 
-  if (temperatureRaw > -100 && temperatureRaw < 150 && humidity >= 0 && humidity <= 100) {
+  if (temperatureRaw > -100 && temperatureRaw < 150) {
     avgTemperature = temp.reading(temperature*100);
     avgTemperature = avgTemperature/100;
-    avgHumidity    = hum.reading(humidity*100);
-    avgHumidity    = avgHumidity/100;
+    // COMMENTED OUT: No humidity sensor on this BME chip
+    // avgHumidity    = hum.reading(humidity*100);
+    // avgHumidity    = avgHumidity/100;
     avgPressure    = pres.reading(pressure*100);
     avgPressure    = avgPressure/100;
 
@@ -334,13 +337,14 @@ void readBME() { // Function for reading data from the BME280 Sensor
     Serial.print(", Offset: ");
     Serial.print(bmeTemperatureOffset);
     Serial.println(")");
-    Serial.print("Humidity:      ");
-    Serial.print(humidity);
-    Serial.print(" % (Average: ");
-    Serial.print(avgHumidity);
-    Serial.print(", Raw: ");
-    Serial.print(humidityRaw);
-    Serial.println(")");
+    // COMMENTED OUT: No humidity sensor on this BME chip
+    // Serial.print("Humidity:      ");
+    // Serial.print(humidity);
+    // Serial.print(" % (Average: ");
+    // Serial.print(avgHumidity);
+    // Serial.print(", Raw: ");
+    // Serial.print(humidityRaw);
+    // Serial.println(")");
     Serial.print("Pressure:      ");
     Serial.print(pressure);
     Serial.print(" mbar (Average: ");
