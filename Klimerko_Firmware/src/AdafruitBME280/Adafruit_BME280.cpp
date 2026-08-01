@@ -148,7 +148,15 @@ bool Adafruit_BME280::init()
     }
 
     // check if sensor, i.e. the chip ID is correct
-    if (read8(BME280_REGISTER_CHIPID) != 0x60)
+    // 0x60 = BME280 (temperature, pressure, humidity)
+    // 0x58 = BMP280 (temperature, pressure only) - accepted because this device
+    // is fitted with a BMP280. The temperature and pressure registers and their
+    // calibration data are identical between the two chips, so those readings
+    // work unchanged. The humidity calibration reads and the CONTROLHUMID write
+    // below target registers that don't exist on a BMP280 and are harmless
+    // no-ops. Humidity must not be read from this sensor.
+    uint8_t chipID = read8(BME280_REGISTER_CHIPID);
+    if (chipID != 0x60 && chipID != 0x58)
         return false;
 
     // reset the device using soft-reset

@@ -314,12 +314,14 @@ void readPMS() { // Function that reads data from the PMS7003
 void readBME() { // Function for reading data from the BME280 Sensor
   float temperatureRaw = bme.readTemperature();
   float temperature    = temperatureRaw + bmeTemperatureOffset;
-  // COMMENTED OUT: Humidity reading causes crash on BME chips without humidity sensor
-  // float humidityRaw    = bme.readHumidity();
-  // float humidity       = humidityRaw * exp(243.12 * 17.62 * (temperatureRaw - temperature) / (243.12 + temperatureRaw) / (243.12 + temperature)); // Compensates the RH in accordance to temperature offset so the RH isn't wrong when the temp is offset
+  // REMOVED: this device has a BMP280, which has no humidity sensor.
+  // Reading humidity from it returns garbage, so humidity is never read
+  // or published. See initBME() and the chip ID note in Adafruit_BME280.cpp.
   float pressure       = bme.readPressure() / 100.0F;
 
-  if (temperatureRaw > -100 && temperatureRaw < 150) {
+  // NaN fails every comparison, so these range checks also reject the NaN
+  // returned when the sensor isn't initialised.
+  if (temperatureRaw > -100 && temperatureRaw < 150 && pressure > 300 && pressure < 1100) {
     avgTemperature = temp.reading(temperature*100);
     avgTemperature = avgTemperature/100;
     // COMMENTED OUT: No humidity sensor on this BME chip
@@ -819,7 +821,13 @@ void initPMS() {
 }
 
 void initBME() {
-  bme.begin(0x76);
+  // begin() returns false if the sensor doesn't respond or reports an
+  // unexpected chip ID. Without this check a failed init is silent and every
+  // subsequent read returns NaN, which looks like a sensor that's present but
+  // returning no data.
+  if (!bme.begin(0x76)) {
+    Serial.println("[BME] Sensor not found at 0x76 (check wiring or chip type).");
+  }
 }
 
 void generateID() {
